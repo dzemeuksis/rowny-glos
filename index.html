@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f6ff">
+  <title>Równy Głos – jak zmieniłby się skład Sejmu?</title>
+  <meta name="description" content="Porównaj podział mandatów w wyborach z 2015, 2019 i 2023 roku z symulacją bez progów wyborczych i z metodą Sainte-Laguë. Sprawdź każdy z 41 okręgów.">
+  <link rel="icon" href="znak.svg">
+  <link rel="stylesheet" href="styl.css">
+  <script defer src="dane.js"></script>
+  <script defer src="symulacja.js"></script>
+</head>
+<body id="start">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h6"/></symbol>
+  <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="link" viewBox="0 0 24 24"><path d="m9 15 6-6m-4-2 2-2a4.25 4.25 0 0 1 6 6l-2 2M7 11l-2 2a4.25 4.25 0 0 0 6 6l2-2"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v17h18M8 15v-4m5 4V5m5 10V8"/></symbol>
+</svg>
+<a class="skip" href="#symulacja">Przejdź do symulacji</a>
+<header><div class="wrap top">
+  <a class="brand" href="#start"><img src="znak.svg" alt="" width="44" height="32">Równy Głos</a>
+  <nav aria-label="Nawigacja">
+    <a href="#symulacja">Symulacja</a><a href="#zasady">Co zmieniamy?</a><a href="#dane">Dane i źródła</a>
+  </nav>
+  <a href="#projekt" class="button primary"><svg><use href="#doc"/></svg>Projekt ustawy</a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>Te same głosy.<br><span>Inny Sejm.<svg viewBox="0 0 320 22" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M2 16C65 2 199 -4 307 8Q327 12 313 14C198 7 110 9 7 21Q-2 22 2 16Z"/></svg></span></h1>
+      <p>Jak wyglądałby Sejm bez progów wyborczych i&nbsp;z&nbsp;metodą Sainte-Laguë zamiast d’Hondta? Sprawdź na&nbsp;wynikach trzech wyborów.</p>
+    </div>
+    <img src="wybory.webp" width="1774" height="887" alt="" fetchpriority="high">
+  </section>
+  <section id="symulacja" class="panel" aria-label="Symulacja podziału mandatów">
+    <noscript>Do obsługi symulacji włącz JavaScript. Poniżej znajdziesz projekt ustawy i dane w pliku CSV.</noscript>
+    <div class="toolbar">
+      <div class="years"><strong>Wybory</strong><div class="switch" role="group" aria-label="Rok wyborów">
+        <button data-year="2015">2015</button><button data-year="2019">2019</button><button data-year="2023" aria-pressed="true">2023</button>
+      </div></div>
+      <div class="controls">
+        <label class="location"><svg><use href="#pin"/></svg><select id="district" aria-label="Obszar porównania"><option value="0">Cała Polska</option></select><svg><use href="#down"/></svg></label>
+        <button type="button" id="customize" aria-label="Zmień zasady" title="Zmień zasady" aria-expanded="false" aria-controls="rules">
+          <svg aria-hidden="true"><use href="#sliders"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="rules" hidden>
+      <div><b>Metoda podziału</b><div class="switch" role="group" aria-label="Metoda podziału"><button data-method="0">d’Hondt</button><button data-method="1">Sainte-Laguë</button></div></div>
+      <div><b>Progi krajowe</b><div class="switch" role="group" aria-label="Progi krajowe"><button data-free="0">5% i 8%</button><button data-free="1">Bez progów</button></div></div>
+      <button class="text-btn" id="restore">Przywróć projekt</button>
+    </div>
+    <div class="charts">
+      <figure><figcaption><h2>Wynik wyborów</h2><p>d’Hondt <i>·</i> progi 5% i 8%</p></figcaption><div id="actual" class="diagram"></div></figure>
+      <div class="divider" aria-hidden="true"><span><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></div>
+      <figure><figcaption><h2 id="scenario">Po zmianie zasad</h2><p id="subtitle">Sainte-Laguë <i>·</i> bez progów</p></figcaption><div id="proposed" class="diagram"></div></figure>
+    </div>
+    <div id="legend" role="group" aria-label="Zaznacz komitety, by zsumować ich mandaty"></div>
+    <div class="selection"><span id="feedback" aria-live="polite"></span><button id="clear" class="text-btn" hidden>Wyczyść wybór</button></div>
+    <section class="breakdown" id="tabela">
+      <div class="row"><h2>Podział mandatów</h2><button class="text-btn" id="share"><svg><use href="#link"/></svg>Kopiuj link</button></div>
+      <div id="copied" role="status"></div>
+      <table>
+        <caption class="sr">Wyniki komitetów w wybranych wyborach</caption>
+        <thead><tr><th>Komitet</th><th>Głosy</th><th>Wynik<span> PKW</span></th><th>Symulacja</th><th>Zmiana</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <button class="text-btn" id="all" aria-expanded="false"></button>
+    </section>
+    <div class="insight"><svg><use href="#chart"/></svg><div id="note"></div></div>
+  </section>
+  <p class="disclaimer">Symulacja zachowuje głosy i liczbę mandatów w każdym okręgu. Przy innych zasadach wyborcy mogliby zagłosować inaczej.</p>
+  <section id="zasady" class="explain">
+    <h2>Co zmieniamy?</h2>
+    <p>Chcemy, by udział w mandatach lepiej odpowiadał poparciu wyborców. W projekcie zmieniamy dwie zasady wyborów do Sejmu.</p>
+    <div class="changes">
+      <article><h3>Znosimy progi krajowe</h3>
+        <p>Dziś komitet potrzebuje zwykle 5% głosów w kraju, a koalicja 8%. Nawet bardzo dobry wynik lokalny może wtedy nie dać ani jednego mandatu.</p>
+        <p>Według projektu każda ważnie zarejestrowana lista bierze udział w podziale. Nadal musi zdobyć wystarczająco dużo głosów w swoim okręgu.</p>
+      </article>
+      <article><h3>Zmieniamy sposób liczenia</h3>
+        <p>Dziś komisja dzieli liczbę głosów każdej dopuszczonej listy przez <b>1, 2, 3, 4…</b> W projekcie dzielniki to <b>1, 3, 5, 7…</b> To klasyczna metoda Sainte-Laguë.</p>
+        <p>Największe wyniki dzielenia dają kolejne mandaty. Większy drugi dzielnik sprawia, że mniejszej liście łatwiej zdobyć pierwszy mandat, zanim większa dostanie drugi.</p>
+      </article>
+    </div>
+    <details><summary>Jak to działa na prostym przykładzie?</summary>
+      <p>Załóżmy, że w okręgu są trzy mandaty. Lista A dostała 6000 głosów, B dostała 3600, a C dostała 2100. Wszystkie trzy biorą udział w podziale.</p>
+      <p><b>Metoda d’Hondta.</b> Dwa pierwsze miejsca dają wyniki 6000 i 3600. Trzecie zdobywa A, bo 6000 podzielone przez 2 to 3000. Lista A ma dwóch posłów, a B jednego.</p>
+      <p><b>Metoda Sainte-Laguë.</b> Dwa pierwsze miejsca pozostają bez zmian. Teraz 6000 dzielimy przez 3, co daje 2000. Lista C z wynikiem 2100 zdobywa trzeci mandat. Każda lista ma po jednym pośle.</p>
+    </details>
+    <details><summary>Czy mniejsze komitety zawsze zyskują?</summary>
+      <p>Nie. W 2023 r. Bezpartyjni Samorządowcy i Polska Jest Jedna dostali łącznie 752 153 głosy. Nawet przy obu zmianach żaden z tych komitetów nie zdobyłby mandatu. Znaczenie ma to, jak głosy rozkładają się między okręgami.</p>
+    </details>
+    <details><summary>Co to oznacza dla większości w Sejmie?</summary>
+      <p>W 2015 i 2019 r. ugrupowanie PiS zdobyło po 235 mandatów. W symulacji według projektu byłoby to odpowiednio 180 i 201, poniżej 231 miejsc potrzebnych do samodzielnej większości w 460-osobowym Sejmie.</p>
+      <p>Więcej ugrupowań przy stole może oznaczać szerszą reprezentację wyborców. Może też utrudnić tworzenie stabilnej większości i wydłużyć negocjacje.</p>
+    </details>
+  </section>
+  <section id="projekt">
+    <div><h2>Projekt ustawy</h2><p>Przeczytaj proponowane zmiany w Kodeksie wyborczym wraz z uzasadnieniem i wynikami symulacji. Sposób głosowania, 41 okręgów i liczba posłów pozostają bez zmian.</p></div>
+    <a href="Projekt_Kodeks_wyborczy.docx" download class="button"><svg><use href="#doc"/></svg>Pobierz projekt (DOCX)</a>
+  </section>
+  <section id="dane">
+    <h2>Dane i źródła</h2>
+    <p>Symulacja obejmuje 924 listy okręgowe. Każdy wariant liczymy osobno w każdym okręgu i sumujemy wyniki dla całej Polski. Przy włączonych progach uwzględniamy dokładnie te listy, które PKW dopuściła w danym roku, w tym zwolnienia dla mniejszości narodowych.</p>
+    <p>Wyniki głosowania pochodzą z obwieszczeń PKW z lat <a href="https://eli.gov.pl/api/acts/DU/2015/1731/text.html">2015</a>, <a href="https://eli.gov.pl/api/acts/DU/2019/1955/text.html">2019</a> i <a href="https://eli.gov.pl/api/acts/DU/2023/2234/text.html">2023</a>. Zasady podziału określa <a href="https://eli.gov.pl/eli/DU/2026/1261/ogl/pol">Kodeks wyborczy</a> (art. 196–198 i 232). Pozostałe warianty to obliczenia autorów projektu.</p>
+    <a href="Sejm_2015_2019_2023.csv" download class="button soft"><svg><use href="#chart"/></svg>Pobierz dane (CSV)</a>
+  </section>
+</main>
+<footer class="wrap"><a class="brand" href="#start"><img src="znak.svg" width="34" height="26" alt="">Równy Głos</a><a href="#start">Wróć na górę</a></footer>
+</body>
+</html>
