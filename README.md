@@ -16,7 +16,7 @@ Dane pochodzą z obwieszczeń PKW z lat [2015](https://eli.gov.pl/api/acts/DU/20
 
 ## Jak sprawdzić wyniki
 
-Po pobraniu repozytorium uruchom w jego katalogu `python3 przygotuj.py`. Skrypt korzysta z biblioteki standardowej Pythona 3. Odtwarza wszystkie cztery warianty w każdym okręgu, porównuje je z CSV, sprawdza zgodność wariantu historycznego z wynikiem PKW i generuje plik `dane.js`. W przypadku remisu na granicy ostatniego mandatu skrypt zatrzyma się do osobnej weryfikacji. W tych danych taki remis nie wystąpił.
+Po pobraniu repozytorium uruchom w jego katalogu `python3 przygotuj.py`. Skrypt korzysta z biblioteki standardowej Pythona 3. Najpierw sprawdza udział każdej listy w podziale mandatów według wykazów z obwieszczeń PKW zapisanych w skrypcie, w tym list zwolnionych z progów. Odtwarza wszystkie cztery warianty w każdym okręgu, porównuje je z CSV, sprawdza zgodność wariantu historycznego z wynikiem PKW i generuje plik `dane.js`. W przypadku remisu na granicy ostatniego mandatu skrypt zatrzyma się do osobnej weryfikacji. W tych danych taki remis nie wystąpił.
 
 Stronę można też otworzyć lokalnie w przeglądarce z pliku `index.html`. Nie wymaga instalowania żadnych zależności.
 

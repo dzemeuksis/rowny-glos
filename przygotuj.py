@@ -11,6 +11,30 @@ with (folder / 'Sejm_2015_2019_2023.csv').open(encoding='utf-8-sig', newline='')
     header, *rows = csv.reader(src, delimiter=';')
 assert header[7:] == ['Mandaty PKW','D’Hondt z progami','D’Hondt bez progów','Sainte-Laguë z progami','Sainte-Laguë bez progów']
 assert len(rows) == 924
+# Wykazy list dopuszczonych w obwieszczeniach PKW (Dz.U. 2015 poz. 1731,
+# 2019 poz. 1955 i 2023 poz. 2234). Klucz: rok, okręg, numer listy.
+national = {2015: (1, 2, 5, 7, 8), 2019: (1, 2, 3, 4, 5), 2023: (2, 3, 4, 5, 6)}
+eligible = {(year, district, number) for year, numbers in national.items()
+            for district in range(1, 42) for number in numbers}
+eligible.update({
+    (2015, 21, 16), (2019, 21, 10), (2023, 21, 11),  # Mniejszość Niemiecka
+    (2015, 30, 12), (2015, 31, 12),  # Zjednoczeni dla Śląska
+})
+seen = set()
+errors = []
+for line, row in enumerate(rows, start=2):
+    key = int(row[0]), int(row[1]), int(row[3])
+    if key in seen:
+        errors.append(f'Wiersz {line}: powtórzona lista {key}')
+    seen.add(key)
+    expected = '1' if key in eligible else '0'
+    if row[6] != expected:
+        errors.append(f'Wiersz {line}, lista {key}: udział w podziale PKW = {row[6]}, oczekiwano {expected}')
+if eligible - seen:
+    errors.append(f'Brak list dopuszczonych przez PKW: {sorted(eligible - seen)}')
+if errors:
+    raise ValueError('\n'.join(errors))
+
 parties = {}
 data = []
 for year in (2015, 2019, 2023):
